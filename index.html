@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wordy — англійська, яку хочеться практикувати</title>
+<meta name="description" content="Wordy — онлайн-школа розмовної англійської (демо-проєкт). Безкоштовний тренажер: почуй і надрукуй, збери речення, швидкий квіз, підбір курсу.">
+<meta name="theme-color" content="#3B3BFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%233B3BFF%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2234%22 text-anchor=%22middle%22 fill=%22%23CCFF3D%22 font-family=%22Arial%22 font-weight=%22900%22%3EW%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F7F6F1;--ink:#111114;--mute:#62626B;--line:#E3E2DC;--blue:#3B3BFF;--lime:#CCFF3D;--card:#fff;--red:#FF4D4D;--disp:"Unbounded",system-ui,sans-serif;--sans:"Onest",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{width:min(1200px,100% - 40px);margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;border-radius:99px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:700 16px var(--sans);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.blue{background:var(--blue);border-color:var(--blue)}
+.btn.blue:hover{box-shadow:4px 4px 0 var(--ink)}
+.btn.out{background:transparent;color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:var(--card);border:1.5px solid var(--ink);font-weight:600;font-size:14px}
+h2{font:900 clamp(34px,5.4vw,68px)/1 var(--disp);letter-spacing:-.02em;margin:18px 0 0;text-transform:uppercase}
+h2 .hl{background:var(--lime);padding:0 .15em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+section{padding:110px 0}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.on{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:#f7f6f1e8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.s{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:74px}
+.logo{display:flex;align-items:center;gap:10px;font:900 22px var(--disp);text-decoration:none}
+.logo i{width:36px;height:36px;border-radius:11px;background:var(--blue);color:var(--lime);display:grid;place-items:center;font-style:normal;font-size:18px;transform:rotate(-8deg)}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-weight:600;font-size:15px}
+nav ul a{text-decoration:none}nav ul a:hover{color:var(--blue)}
+nav .btn{padding:11px 20px;font-size:14px}
+@media(max-width:860px){nav ul{display:none}}
+
+/* hero */
+.hero{padding:60px 0 90px;position:relative}
+.hgrid{display:grid;grid-template-columns:1.2fr .9fr;gap:50px;align-items:center}
+.hero h1{font:900 clamp(30px,4.3vw,64px)/1.02 var(--disp);letter-spacing:-.03em;margin:22px 0 0;text-transform:uppercase}
+.hero h1 .acc{display:inline;color:var(--blue)}
+.hero h1 .mark{background:linear-gradient(var(--lime),var(--lime)) 0 90%/0% .28em no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone;animation:mk 1.1s .7s forwards}
+@keyframes mk{to{background-size:100% .28em}}
+.hero p{font-size:19px;color:var(--mute);max-width:540px;margin:26px 0 34px}
+.hcta{display:flex;gap:12px;flex-wrap:wrap}
+.proof{display:flex;align-items:center;gap:14px;margin-top:36px;font-size:14px;color:var(--mute)}
+.ava{display:flex}.ava span{width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);margin-left:-10px;display:grid;place-items:center;font:700 14px var(--disp);color:#fff}
+.ava span:first-child{margin-left:0}
+.proof b{color:var(--ink)}
+/* floating chat bubbles */
+.stage{position:relative;height:520px}
+.bub{position:absolute;padding:16px 22px;border-radius:26px;border:2px solid var(--ink);background:var(--card);font-weight:600;font-size:18px;box-shadow:5px 5px 0 var(--ink);white-space:nowrap;animation:fl 6s ease-in-out infinite}
+.bub.say{cursor:pointer;font-family:inherit;text-align:left;color:inherit;-webkit-text-fill-color:currentColor}.bub.say:hover{animation-play-state:paused;box-shadow:7px 7px 0 var(--ink)}.bub.say.b{color:#fff}
+.bub small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.bub.b{background:var(--blue);color:#fff}.bub.b small{color:#c9c9ff}
+.bub.l{background:var(--lime)}
+.bub.r{border-bottom-right-radius:6px}.bub.lft{border-bottom-left-radius:6px}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-14px) rotate(var(--r,0deg))}}
+.big-w{position:absolute;inset:40px 30px;border-radius:40px;background:var(--blue);display:grid;place-items:center;overflow:hidden}
+.big-w:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#6b6bff,transparent 50%),radial-gradient(circle at 80% 90%,#2424c9,transparent 50%)}
+.big-w b{position:relative;font:900 min(34vw,320px)/1 var(--disp);color:var(--lime);transform:rotate(-8deg);text-shadow:8px 8px 0 #1c1ca8}
+.marq{overflow:hidden;border-block:2px solid var(--ink);background:var(--lime);padding:16px 0}
+.marq div{display:flex;gap:40px;width:max-content;animation:mq 30s linear infinite;font:700 22px var(--disp);text-transform:uppercase}
+.marq span:nth-child(even){color:var(--blue)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.stage{height:380px}.bub{font-size:15px;padding:12px 16px}}
+
+/* trainer */
+#trainer{background:var(--ink);color:#fff}
+#trainer .tag{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.thead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.thead p{color:#a9a9b3;max-width:380px;margin:0}
+.score{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap}
+.score div{padding:12px 18px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff1f;font-weight:600}
+.score b{font:900 22px var(--disp);color:var(--lime);margin-right:6px}
+.tabs{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.tab{padding:14px 22px;border-radius:99px;border:2px solid #ffffff30;background:none;color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+.tab.on{background:#fff;color:var(--ink);border-color:#fff}
+.panel{margin-top:22px;background:#1c1c22;border:1px solid #ffffff1a;border-radius:32px;padding:clamp(24px,4vw,48px);min-height:380px;position:relative;overflow:hidden}
+.panel[hidden]{display:none}
+.lbl{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a9a9b3;font-weight:600}
+.play{width:96px;height:96px;border-radius:50%;border:0;background:var(--lime);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .15s;flex:none}
+.play:hover{transform:scale(1.06)}
+.play svg{width:36px;height:36px}
+.play.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 14px #ccff3d33}}
+.lrow{display:flex;gap:28px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.speed{background:none;border:1px solid #ffffff30;color:#fff;border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}
+.ans{width:100%;margin-top:26px;padding:20px 22px;border-radius:18px;border:2px solid #ffffff26;background:#ffffff08;color:#fff;font:600 22px var(--sans)}
+.ans:focus{outline:none;border-color:var(--lime)}
+.diff{margin-top:16px;font:600 22px/1.5 var(--sans);min-height:34px;word-break:break-word}
+.diff .bl{color:#5a5a66;letter-spacing:.12em}.diff .g{color:var(--lime)}.diff .x{color:var(--red);text-decoration:underline}
+.hintua{color:#a9a9b3;margin-top:8px;min-height:26px}
+.acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.acts .btn{padding:13px 22px;font-size:15px}
+.acts .btn.out{color:#fff;border-color:#ffffff50}
+.acts .btn.out:hover{box-shadow:4px 4px 0 #fff}
+.ua{font:700 clamp(22px,3vw,32px)/1.25 var(--disp);margin:14px 0 0}
+.line{min-height:76px;margin-top:26px;padding:14px;border-radius:18px;border:2px dashed #ffffff30;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;min-height:56px}
+.chip{padding:12px 18px;border-radius:14px;border:0;background:#fff;color:var(--ink);-webkit-text-fill-color:currentColor;font:600 18px var(--sans);cursor:pointer;box-shadow:0 4px 0 #b9b9c4;transition:transform .12s}
+.chip:hover{transform:translateY(-2px)}
+.line .chip{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1f1fa8}
+.res{margin-top:18px;font-weight:700;font-size:18px;min-height:28px}
+.res.good{color:var(--lime)}.res.bad{color:var(--red)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.timer{font:900 40px var(--disp);color:var(--lime)}
+.bar{height:8px;border-radius:9px;background:#ffffff1a;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);width:100%;transition:width 1s linear}
+.qword{font:900 clamp(34px,5.5vw,64px)/1 var(--disp);margin:40px 0 30px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{padding:20px;border-radius:18px;border:2px solid #ffffff26;background:#2a2a32;color:#fff;-webkit-text-fill-color:currentColor;font:600 18px var(--sans);cursor:pointer;transition:.15s}
+.opt:hover{border-color:#fff}
+.opt.ok{background:var(--lime);color:var(--ink);border-color:var(--lime)}.opt.bad{background:var(--red);border-color:var(--red)}
+.qstart{text-align:center;padding:40px 0}
+.qstart .ua{margin-bottom:24px}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+
+/* test */
+.tgrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:start}
+.tgrid>div>p{color:var(--mute);max-width:420px}
+.tcard{background:var(--card);border:2px solid var(--ink);border-radius:32px;padding:clamp(24px,4vw,44px);box-shadow:8px 8px 0 var(--ink);min-height:420px}
+.tprog{display:flex;gap:6px;margin-bottom:28px}.tprog i{flex:1;height:6px;border-radius:9px;background:var(--line)}.tprog i.on{background:var(--blue)}
+.tq{font:700 clamp(20px,2.4vw,28px)/1.3 var(--disp);margin:0 0 26px}
+.tq u{text-decoration:none;border-bottom:3px solid var(--blue);padding:0 .6em}
+.topts{display:grid;gap:10px}
+.topt{text-align:left;padding:18px 20px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px var(--sans);cursor:pointer;transition:.15s}
+.topt:hover{border-color:var(--ink);transform:translateX(4px)}
+.lvl{font:900 120px/1 var(--disp);color:var(--blue);margin:10px 0}
+@media(max-width:900px){.tgrid{grid-template-columns:1fr;gap:30px}}
+
+/* courses */
+#courses{background:var(--blue);color:#fff}
+#courses .tag{color:var(--ink)}
+#courses h2 .hl{color:var(--ink)}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.course{background:#fff;color:var(--ink);border-radius:28px;padding:28px;display:flex;flex-direction:column;position:relative;transition:transform .2s}
+.course:hover{transform:translateY(-6px) rotate(-1deg)}
+.course h3{font:700 20px var(--disp);margin:0}
+.course .pr{font:900 44px/1 var(--disp);margin:22px 0 4px}
+.course .un{font-size:14px;color:var(--mute)}
+.course p{color:var(--mute);font-size:15px;flex:1;margin:18px 0 22px}
+.course .btn{padding:12px 18px;font-size:14px}
+.course .hit{position:absolute;top:-12px;right:20px;background:var(--lime);border:2px solid var(--ink);border-radius:99px;padding:4px 12px;font:700 12px var(--disp);text-transform:uppercase;transform:rotate(6deg)}
+@media(max-width:1000px){.cgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cgrid{grid-template-columns:1fr}}
+
+/* steps & reviews */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.step{border:2px solid var(--ink);border-radius:28px;padding:30px;background:var(--card)}
+.step b{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--lime);border:2px solid var(--ink);font:900 22px var(--disp)}
+.step h3{font:700 22px var(--disp);margin:22px 0 8px}
+.step p{color:var(--mute);margin:0}
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.rev{border-radius:28px;padding:30px;background:var(--ink);color:#fff}
+.rev:nth-child(2){background:var(--lime);color:var(--ink)}
+.rev p{font-size:19px;margin:0 0 20px}
+.rev b{font:700 15px var(--disp)}
+@media(max-width:900px){.steps,.revs{grid-template-columns:1fr}}
+
+/* form */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.form{background:var(--card);border:2px solid var(--ink);border-radius:32px;padding:clamp(24px,4vw,44px);box-shadow:8px 8px 0 var(--blue)}
+.form label{display:block;font-weight:600;font-size:14px;margin-top:16px}
+.form input,.form select{width:100%;margin-top:8px;padding:16px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font:16px var(--sans);color:var(--ink)}
+.form input:focus,.form select:focus{outline:none;border-color:var(--blue)}
+.form .btn{width:100%;margin-top:24px}
+.ok{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--lime);font-weight:600}
+@media(max-width:900px){.fgrid{grid-template-columns:1fr}}
+footer{background:var(--ink);color:#fff;padding:70px 0 34px}
+.fl{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+footer dt{font-size:13px;color:#a9a9b3;margin-top:14px}footer dd{margin:2px 0 0;font-weight:600}
+.fb{margin-top:60px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#a9a9b3;font-size:13px}
+.fbig{font:900 clamp(60px,14vw,200px)/.85 var(--disp);color:var(--lime);margin-top:50px;letter-spacing:-.04em}
+@media(max-width:800px){.fl{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 .mark{background-size:100% .28em}}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<nav id="nav"><div class="wrap">
+ <a class="logo" href="#top"><i>W</i>wordy</a>
+ <ul><li><a href="#trainer">Тренажер</a></li><li><a href="#test">Підбір курсу</a></li><li><a href="#courses">Курси</a></li><li><a href="#signup">Контакти</a></li></ul>
+ <a class="btn lime" href="#signup">Пробний урок</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap hgrid">
+ <div>
+  <span class="tag rv">🇬🇧 онлайн-школа · демо-проєкт</span>
+  <h1 class="rv d1"><span id="ht">Англійська, яку</span> <span class="acc mark"><span id="ha">хочеться практикувати</span></span></h1>
+  <p class="rv d2" id="hs">Розмовна англійська для дорослих і підлітків. Без нудної граматики: говоримо з першого уроку, а вдома тренуєтесь у грі.</p>
+  <div class="hcta rv d3"><a class="btn blue" href="#trainer">Спробувати тренажер ↓</a><a class="btn out" href="#test">Підібрати курс</a></div>
+  <div class="proof rv d3"><div class="ava"><span style="background:#3B3BFF">О</span><span style="background:#111114">М</span><span style="background:#FF4D4D">І</span><span style="background:#8a8a95">+</span></div><span><b>1 200+ учнів</b> уже говорять<br>впевненіше</span></div>
+ </div>
+ <div class="stage rv d2">
+  <div class="big-w" aria-hidden="true"><b>Hi!</b></div>
+  <button class="bub lft say" data-say="How are you doing?" style="left:0;top:20px;--r:-4deg">🔊 How are you doing?<small>Як справи?</small></button>
+  <button class="bub b r say" data-say="Pretty good, thanks!" style="right:0;top:150px;--r:3deg;animation-delay:-2s">🔊 Pretty good, thanks!<small>Добре, дякую!</small></button>
+  <button class="bub l lft say" data-say="Let's grab a coffee!" style="left:30px;bottom:110px;--r:-2deg;animation-delay:-4s">🔊 Let's grab a coffee ☕<small>Ходімо на каву</small></button>
+  <div class="bub r" style="right:20px;bottom:20px;--r:4deg;animation-delay:-1s">👆 натисни, щоб почути</div>
+ </div>
+</div></header>
+
+<div class="marq" aria-hidden="true"><div id="mq"></div></div>
+
+<section id="trainer"><div class="wrap">
+ <div class="thead"><div><span class="tag rv">безкоштовно · без реєстрації</span><h2 class="rv d1">Спробуй <span class="hl" style="color:var(--ink)">прямо зараз</span></h2></div><p class="rv d2">Три міні-ігри, як на наших уроках. Набирай бали і подивись, наскільки легко практикувати щодня.</p></div>
+ <div class="score rv"><div><b id="xp">0</b>балів</div><div><b id="streak">0</b>правильних поспіль 🔥</div></div>
+ <div class="tabs rv" role="tablist">
+  <button class="tab on" data-p="p1" role="tab" aria-selected="true">🎧 Почуй і надрукуй</button>
+  <button class="tab" data-p="p2" role="tab" aria-selected="false">🧩 Збери речення</button>
+  <button class="tab" data-p="p3" role="tab" aria-selected="false">⚡ Квіз на 30 секунд</button>
+ </div>
+
+ <div class="panel rv" id="p1" role="tabpanel">
+  <span class="lbl">натисни, послухай і надрукуй, що почув(ла)</span>
+  <div class="lrow"><button class="play" id="lplay" aria-label="Прослухати фразу"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+   <div><div class="ua" id="lnum">Фраза 1</div><button class="speed" id="lslow" type="button">🐢 ще повільніше</button></div></div>
+  <input class="ans" id="lans" placeholder="Друкуй англійською…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ваша відповідь">
+  <div class="diff" id="ldiff" aria-live="polite"></div>
+  <div class="hintua" id="lua"></div>
+  <div class="acts"><button class="btn lime" id="lcheck">Перевірити</button><button class="btn out" id="lhint">Підказка</button><button class="btn out" id="lnext">Далі →</button></div>
+ </div>
+
+ <div class="panel" id="p2" role="tabpanel" hidden>
+  <span class="lbl">склади речення англійською</span>
+  <div class="ua" id="bua"></div>
+  <div class="line" id="bline" aria-label="Ваше речення"></div>
+  <div class="pool" id="bpool"></div>
+  <div class="res" id="bres" aria-live="polite"></div>
+  <div class="acts"><button class="btn lime" id="bcheck">Перевірити</button><button class="btn out" id="breset">Скинути</button><button class="btn out" id="bnext">Далі →</button></div>
+ </div>
+
+ <div class="panel" id="p3" role="tabpanel" hidden>
+  <div class="qstart" id="qstart"><div class="ua">Скільки слів встигнеш перекласти за 30 секунд?</div><button class="btn lime" id="qgo">Поїхали ⚡</button></div>
+  <div id="qgame" hidden>
+   <div class="qtop"><span class="lbl">обери переклад</span><span class="timer" id="qt">30</span></div>
+   <div class="bar"><i id="qbar"></i></div>
+   <div class="qword" id="qw"></div>
+   <div class="opts" id="qo"></div>
+  </div>
+  <div class="qstart" id="qend" hidden><div class="ua" id="qres"></div><button class="btn lime" id="qagain">Ще раз</button></div>
+ </div>
+</div></section>
+
+<section id="test"><div class="wrap tgrid">
+ <div><span class="tag rv">4 питання · 1 хвилина</span><h2 class="rv d1">Який курс <span class="hl">саме для тебе?</span></h2><p class="rv d2">Розкажи про свою ціль, і ми одразу покажемо формат, який підійде найкраще, з ціною та поясненням чому.</p></div>
+ <div class="tcard rv d2" id="tcard"></div>
+</div></section>
+
+<section id="courses"><div class="wrap">
+ <span class="tag rv">формати та ціни</span><h2 class="rv d1">Обери <span class="hl">свій формат</span></h2>
+ <div class="cgrid" id="cgrid"></div>
+</div></section>
+
+<section id="how"><div class="wrap">
+ <span class="tag rv">як це працює</span><h2 class="rv d1">Три кроки <span class="hl">до впевненості</span></h2>
+ <div class="steps">
+  <div class="step rv"><b>1</b><h3>Безкоштовний пробний урок</h3><p>Знайомимось, визначаємо рівень і вашу ціль.</p></div>
+  <div class="step rv d1"><b>2</b><h3>План під вас</h3><p>Підбираємо формат, викладача і зручний розклад.</p></div>
+  <div class="step rv d2"><b>3</b><h3>Говорите щотижня</h3><p>Уроки + тренажер вдома, щоб прогрес було видно вже за місяць.</p></div>
+ </div>
+ <div class="revs" id="revs" style="margin-top:16px"></div>
+</div></section>
+
+<section id="signup" style="padding-top:0"><div class="wrap fgrid">
+ <div><span class="tag rv">перший урок — 0 ₴</span><h2 class="rv d1">Запишись на <span class="hl">пробний урок</span></h2><p class="rv d2" style="color:var(--mute);max-width:440px">Залиш контакт, і ми напишемо протягом 15 хвилин, щоб підібрати зручний час.</p></div>
+ <form class="form rv d2" id="sf">
+  <label>Ім'я<input name="name" required autocomplete="name"></label>
+  <label>Телефон або Telegram<input name="contact" required placeholder="+380 або @нік"></label>
+  <label>Формат<select name="format" id="sfmt"></select></label>
+  <label>Як почуваєшся в англійській?<select name="level" id="slvl"><option>Майже не говорю</option><option>Розумію, але мовчу</option><option selected>Говорю з помилками</option><option>Говорю вільно</option></select></label>
+  <button class="btn blue" type="submit">Записатись безкоштовно →</button>
+  <div class="ok" id="sok" role="status" hidden></div>
+ </form>
+</div></section>
+
+<footer><div class="wrap">
+ <div class="fl">
+  <a class="logo" href="#top" style="color:#fff"><i>W</i>wordy</a>
+  <dl id="fc1"><dt>Telegram</dt><dd>@wordy_school (демо)</dd><dt>Телефон</dt><dd>+380 00 000 00 00</dd></dl>
+  <dl id="fc2"><dt>Email</dt><dd>hello@wordy.demo</dd><dt>Формат</dt><dd>Онлайн по всьому світу</dd></dl>
+ </div>
+ <div class="fbig">let's talk</div>
+ <div class="fb"><span>© Wordy · демо-проєкт, школа вигадана</span><span>сайт: bysofiaa.web</span></div>
+</div></footer>
+
+<script>
+// ===== Telegram (Google Apps Script web app URL) =====
+const BOOKING_URL='';
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();
+let C={};
+
+addEventListener('scroll',()=>$('#nav').classList.toggle('s',scrollY>10),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+const watch=()=>$$('.rv:not(.on)').forEach(e=>io.observe(e));
+
+/* marquee */
+(()=>{const w=['hello','how are you','nice to meet you','let\'s talk','no worries','see you soon','awesome','cheers'];const m=$('#mq');for(let k=0;k<2;k++)w.forEach(x=>m.append(el('span',null,x+' ✦')))})();
+
+/* score + confetti */
+let xp=0,streak=0;
+function win(n){xp+=n;streak++;$('#xp').textContent=xp;$('#streak').textContent=streak;if(streak%3===0)confetti()}
+function lose(){streak=0;$('#streak').textContent=0}
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[];
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#CCFF3D','#3B3BFF','#FF4D4D','#ffffff','#111114'];
+ for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:6+Math.random()*7,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4,life:120});
+ if(parts.length<=140)requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0);for(const p of parts){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);cx.restore()}if(parts.length)requestAnimationFrame(tick);else cx.clearRect(0,0,cv.width,cv.height)}
+
+/* tabs */
+$$('.tab').forEach(t=>t.addEventListener('click',()=>{$$('.tab').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-selected',x===t)});$$('.panel').forEach(p=>p.hidden=p.id!==t.dataset.p);if(t.dataset.p==='p1')$('#lans').focus({preventScroll:true})}));
+
+/* hero bubbles speak */
+$$('.bub.say').forEach(b=>b.addEventListener('click',()=>{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}));
+
+/* 1. listen & type */
+let li=0,voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));const pref=['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Karen','Daniel','Google UK English Female','Serena','Kate'];
+ voice=pref.map(n=>v.find(x=>x.name.includes(n))).find(Boolean)||v.find(x=>/en[-_]US/i.test(x.lang)&&x.localService)||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,rate){if(!('speechSynthesis' in window)){alertless('Ваш браузер не вміє озвучувати текст');return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;u.rate=rate||.78;u.pitch=1;
+ const b=$('#lplay');b.classList.add('pulse');u.onend=u.onerror=()=>b.classList.remove('pulse');speechSynthesis.speak(u)}
+function alertless(m){$('#ldiff').textContent=m}
+function lcur(){return (C.listen||[])[li%((C.listen||[]).length||1)]}
+function blanks(){const d=$('#ldiff');d.textContent='';lcur().text.split(' ').forEach(w=>{const s=el('span','bl','_'.repeat(w.replace(/[^a-z']/gi,'').length)+' ');d.append(s)})}
+function lshow(){const n=(C.listen||[]).length;$('#lnum').textContent='Фраза '+(li%n+1)+' з '+n;$('#lans').value='';$('#lua').textContent='Слів у фразі: '+lcur().text.split(' ').length;$('#lans').disabled=false;blanks()}
+$('#lplay').addEventListener('click',()=>say(lcur().text));
+$('#lslow').addEventListener('click',()=>say(lcur().text,.5));
+$('#lhint').addEventListener('click',()=>{$('#lua').textContent='🇺🇦 '+lcur().ua+' · перше слово: '+lcur().text.split(' ')[0]});
+function lcheck(){const target=lcur().text,got=$('#lans').value;if(!got.trim()){$('#lua').textContent='Спершу послухай і надрукуй 🙂';return}
+ const tw=target.split(' '),gw=norm(got).split(' ');const d=$('#ldiff');d.textContent='';let good=0;
+ tw.forEach((w,i)=>{const s=el('span',norm(w)===gw[i]?'g':'x',w+' ');if(norm(w)===gw[i])good++;d.append(s)});
+ if(good===tw.length){win(10);$('#lua').textContent='🇺🇦 '+lcur().ua+' · +10 балів';$('#lans').disabled=true}else{lose();$('#lua').textContent='Правильних слів: '+good+' з '+tw.length+'. Послухай ще раз!'}}
+$('#lcheck').addEventListener('click',lcheck);
+$('#lans').addEventListener('keydown',e=>{if(e.key==='Enter')lcheck()});
+$('#lnext').addEventListener('click',()=>{li++;lshow();say(lcur().text)});
+
+/* 2. build sentence */
+let bi=0;
+function bcur(){return (C.build||[])[bi%((C.build||[]).length||1)]}
+function bshow(){const s=bcur();if(!s)return;$('#bua').textContent='🇺🇦 '+s.ua;$('#bline').textContent='';$('#bres').textContent='';$('#bres').className='res';const pool=$('#bpool');pool.textContent='';
+ let ws=s.text.split(' ');let sh=shuffle(ws);if(sh.join(' ')===ws.join(' '))sh=shuffle(ws);
+ sh.forEach(w=>{const c=el('button','chip',w);c.type='button';c.addEventListener('click',()=>{(c.parentElement.id==='bpool'?$('#bline'):$('#bpool')).append(c);$('#bres').textContent=''});pool.append(c)})}
+$('#bcheck').addEventListener('click',()=>{const got=$$('#bline .chip').map(c=>c.textContent).join(' '),r=$('#bres');
+ if(!got){r.textContent='Натискай на слова, щоб скласти речення';r.className='res';return}
+ if(got===bcur().text){r.textContent='Ідеально! '+bcur().text+'? · +15 балів';r.className='res good';win(15);say(bcur().text+'?')}else{r.textContent='Майже! Спробуй переставити слова.';r.className='res bad';lose()}});
+$('#breset').addEventListener('click',bshow);
+$('#bnext').addEventListener('click',()=>{bi++;bshow()});
+
+/* 3. quiz */
+let qt=0,qtimer=null,qscore=0,qorder=[],qi=0;
+function qnext(){const q=(C.quiz||[])[qorder[qi%qorder.length]];qi++;$('#qw').textContent=q.word;const o=$('#qo');o.textContent='';
+ shuffle([q.right,q.wrong1,q.wrong2]).forEach(a=>{const b=el('button','opt',a);b.type='button';b.addEventListener('click',()=>{if(o.dataset.lock)return;o.dataset.lock=1;
+  if(a===q.right){b.classList.add('ok');qscore++;win(5)}else{b.classList.add('bad');[...o.children].find(x=>x.textContent===q.right).classList.add('ok');lose()}
+  setTimeout(()=>{delete o.dataset.lock;if(qt>0)qnext()},450)});o.append(b)})}
+function qstart(){qscore=0;qt=30;qi=0;qorder=shuffle([...Array((C.quiz||[]).length).keys()]);$('#qstart').hidden=true;$('#qend').hidden=true;$('#qgame').hidden=false;$('#qt').textContent=qt;$('#qbar').style.width='100%';qnext();
+ clearInterval(qtimer);qtimer=setInterval(()=>{qt--;$('#qt').textContent=qt;$('#qbar').style.width=(qt/30*100)+'%';if(qt<=0){clearInterval(qtimer);qend()}},1000)}
+function qend(){$('#qgame').hidden=true;$('#qend').hidden=false;$('#qres').textContent=qscore>=8?`🔥 ${qscore} слів! Ти машина. На уроках буде цікаво.`:qscore>=4?`👏 ${qscore} слів. Непогано! Ще трохи практики, і буде вогонь.`:`${qscore} слів. Саме для цього і є наші уроки 😉`;if(qscore>=5)confetti()}
+$('#qgo').addEventListener('click',qstart);$('#qagain').addEventListener('click',qstart);
+
+/* course picker */
+const QS=[
+ {q:'Навіщо тобі англійська?',o:[['💼 Для роботи','work'],['💻 Робота в IT','it'],['✈️ Подорожі та переїзд','travel'],['🙂 Для себе','self']]},
+ {q:'Як почуваєшся в розмові англійською?',o:[['😶 Майже не говорю','zero'],['🤐 Розумію, але мовчу','shy'],['🗣 Говорю, але з помилками','mid'],['😎 Говорю вільно','free']]},
+ {q:'Скільки часу маєш на тиждень?',o:[['⏱ 1 година','1'],['⏰ 2–3 години','3'],['🔥 Більше 3 годин','5']]},
+ {q:'Як тобі комфортніше вчитися?',o:[['👤 Сам(а) з викладачем','solo'],['👥 У компанії','group'],['🤷 Без різниці','any']]}
+];
+let qi2=0,ans={};
+function pickCourse(){const cs=C.courses||[];const by=n=>cs.find(c=>c.name===n)||cs[0];
+ let name,why;
+ if(ans[0]==='it'){name='English for IT';why='Ти отримаєш лексику для мітингів, співбесід і листів у твоїй сфері.'}
+ else if(ans[1]==='free'){name='Розмовний клуб';why='Ти вже говориш вільно, тож тобі потрібна регулярна практика, щоб тримати мову в тонусі.'}
+ else if(ans[3]==='solo'||ans[1]==='zero'){name='Індивідуально';why=ans[1]==='zero'?'Зі старту найшвидше заговорити один на один: викладач підлаштовує темп під тебе.':'Програма повністю під твою ціль і твій графік.'}
+ else{name='Міні-група';why=ans[1]==='shy'?'Невелика група допомагає перестати боятися говорити, бо всі на одному рівні.':'Багато живої практики з людьми твого рівня, і це вигідніше за індивідуальні уроки.'}
+ if(ans[2]==='1'&&name!=='Розмовний клуб')why+=' Навіть 1 година на тиждень + тренажер вдома дадуть відчутний результат.';
+ return [by(name),why]}
+function trender(){const c=$('#tcard');c.textContent='';
+ if(!c.dataset.started){c.append(el('div','ua','4 питання, і ми порадимо формат навчання.'));c.querySelector('.ua').style.cssText='color:var(--ink);margin:0 0 24px';const b=el('button','btn blue','Підібрати курс →');b.type='button';b.addEventListener('click',()=>{c.dataset.started=1;trender()});c.append(b);return}
+ if(qi2>=QS.length){const [k,why]=pickCourse();c.append(el('span','lbl','тобі підійде'));c.lastChild.style.color='var(--mute)';
+  const h=el('div','lvl',k.name);h.style.fontSize='clamp(34px,4.6vw,58px)';h.style.lineHeight='1.05';c.append(h);
+  const pr=el('p',null,k.price+' '+k.unit);pr.style.cssText='font:700 20px var(--disp);margin:6px 0 0';c.append(pr);
+  const w=el('p',null,why);w.style.color='var(--mute)';c.append(w);
+  const a=el('div','acts');const b1=el('a','btn blue','Записатись на пробний →');b1.href='#signup';b1.addEventListener('click',()=>{$('#sfmt').value=k.name});
+  const b2=el('button','btn out','Пройти ще раз');b2.type='button';b2.addEventListener('click',()=>{qi2=0;ans={};trender()});a.append(b1,b2);c.append(a);$('#sfmt').value=k.name;confetti();return}
+ const p=el('div','tprog');QS.forEach((_,i)=>p.append(el('i',i<=qi2?'on':'')));c.append(p);
+ const t=QS[qi2];c.append(el('p','tq',t.q));
+ const o=el('div','topts');t.o.forEach(([label,val])=>{const b=el('button','topt',label);b.type='button';b.addEventListener('click',()=>{ans[qi2]=val;qi2++;trender()});o.append(b)});c.append(o);
+ if(qi2>0){const bk=el('button','speed','← назад');bk.type='button';bk.style.cssText='margin-top:18px;color:var(--mute);border-color:var(--line)';bk.addEventListener('click',()=>{qi2--;trender()});c.append(bk)}}
+
+/* content */
+function render(c){C=c;const set=(id,v)=>{if(v!=null&&$(id))$(id).textContent=v};
+ if(c.hero){set('#ht',c.hero.title);set('#ha',c.hero.title_accent);set('#hs',c.hero.subtitle)}
+ const cg=$('#cgrid');cg.textContent='';const sf=$('#sfmt');sf.textContent='';
+ (c.courses||[]).forEach((k,i)=>{const d=el('div','course rv d'+(i%4));if(k.hit)d.append(el('span','hit',k.hit));d.append(el('h3',null,k.name),el('div','pr',k.price),el('div','un',k.unit),el('p',null,k.desc));
+  const b=el('a','btn','Обрати');b.href='#signup';b.addEventListener('click',()=>{sf.value=k.name});d.append(b);cg.append(d);const o=el('option',null,k.name+' — '+k.price);o.value=k.name;sf.append(o)});
+ const rv=$('#revs');rv.textContent='';(c.reviews||[]).forEach((r,i)=>{const d=el('div','rev rv d'+i);d.append(el('p',null,'«'+r.text+'»'),el('b',null,r.name));rv.append(d)});
+ if(c.contacts){const k=c.contacts,f=(id,a)=>{const dl=$(id);dl.textContent='';a.forEach(([t,v])=>dl.append(el('dt',null,t),el('dd',null,v)))};f('#fc1',[['Telegram',k.telegram],['Телефон',k.phone]]);f('#fc2',[['Email',k.email],['Формат',k.format]])}
+ lshow();bshow();trender();watch()}
+
+/* signup */
+$('#sf').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.xp=xp;const ok=$('#sok'),btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Надсилаємо…';
+ try{if(BOOKING_URL)await fetch(BOOKING_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(f)});
+  ok.hidden=false;ok.textContent='Готово, '+f.name+'! Ми напишемо протягом 15 хвилин 🙌';e.target.reset();confetti()}catch(err){ok.hidden=false;ok.textContent='Не вдалося надіслати. Напишіть нам у Telegram.'}
+ btn.disabled=false;btn.textContent='Записатись безкоштовно →'});
+
+fetch('content.json?v='+Date.now()).then(r=>r.json()).then(render).catch(()=>render({listen:[{text:'Nice to meet you.',ua:'Приємно познайомитись.'}],build:[{text:'How are you today',ua:'Як ти сьогодні?'}],quiz:[{word:'cozy',right:'затишний',wrong1:'дорогий',wrong2:'холодний'}]}));
+watch();
+</script>
+</body>
+</html>
