@@ -1,0 +1,65 @@
+media:
+  input: images
+  output: images
+
+content:
+  - name: site
+    label: Контент сайту
+    type: file
+    path: content.json
+    fields:
+      - name: hero
+        label: Перший екран
+        type: object
+        fields:
+          - { name: title, label: Заголовок, type: string }
+          - { name: title_accent, label: Заголовок (виділений), type: string }
+          - { name: subtitle, label: Підзаголовок, type: text }
+      - name: listen
+        label: "Тренажер: почуй і надрукуй"
+        type: object
+        list: true
+        fields:
+          - { name: text, label: Фраза англійською, type: string }
+          - { name: ua, label: Переклад, type: string }
+      - name: build
+        label: "Тренажер: збери речення (без знаків у кінці)"
+        type: object
+        list: true
+        fields:
+          - { name: text, label: Речення англійською, type: string }
+          - { name: ua, label: Переклад, type: string }
+      - name: quiz
+        label: "Тренажер: квіз"
+        type: object
+        list: true
+        fields:
+          - { name: word, label: Слово англійською, type: string }
+          - { name: right, label: Правильний переклад, type: string }
+          - { name: wrong1, label: Неправильний 1, type: string }
+          - { name: wrong2, label: Неправильний 2, type: string }
+      - name: courses
+        label: Курси та ціни
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Назва, type: string }
+          - { name: price, label: Ціна, type: string }
+          - { name: unit, label: "За що (урок / зустріч)", type: string }
+          - { name: desc, label: Опис, type: text }
+          - { name: hit, label: "Мітка (наприклад «хіт»), можна порожньо", type: string }
+      - name: reviews
+        label: Відгуки
+        type: object
+        list: true
+        fields:
+          - { name: name, label: "Ім'я, вік", type: string }
+          - { name: text, label: Відгук, type: text }
+      - name: contacts
+        label: Контакти
+        type: object
+        fields:
+          - { name: telegram, label: Telegram, type: string }
+          - { name: phone, label: Телефон, type: string }
+          - { name: email, label: Email, type: string }
+          - { name: format, label: Формат, type: string }
